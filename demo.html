@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FactFlow - Demo</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { 
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #f5f5f5;
+            padding: 20px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .header { text-align: center; margin-bottom: 30px; }
+        .title { font-size: 32px; font-weight: bold; color: #333; }
+        .subtitle { font-size: 16px; color: #666; margin-top: 5px; }
+        .story-title { 
+            font-size: 18px; font-weight: 600; text-align: center;
+            margin: 20px; color: #333; max-width: 400px;
+        }
+        .card {
+            width: 350px; height: 300px; border-radius: 20px;
+            padding: 30px; display: flex; flex-direction: column;
+            justify-content: center; align-items: center;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+            margin: 20px 0; position: relative;
+            color: white; text-align: center;
+        }
+        .card-type { font-size: 24px; font-weight: bold; margin-bottom: 20px; }
+        .card-content { font-size: 16px; line-height: 1.4; }
+        .indicator { 
+            position: absolute; bottom: 20px; right: 20px;
+            font-size: 14px; opacity: 0.9;
+        }
+        .navigation {
+            display: flex; gap: 20px; margin: 20px 0;
+        }
+        .nav-btn {
+            background: #333; color: white; border: none;
+            padding: 10px 20px; border-radius: 20px;
+            cursor: pointer; font-weight: 600;
+        }
+        .nav-btn:disabled { background: #ccc; cursor: not-allowed; }
+        .actions {
+            display: flex; gap: 20px; margin-top: 20px;
+        }
+        .action-btn {
+            width: 50px; height: 50px; border-radius: 25px;
+            border: none; font-size: 20px; cursor: pointer;
+        }
+        .like { background: #FF6B6B; }
+        .bookmark { background: #4ECDC4; }
+        .share { background: #45B7D1; }
+        .demo-info { 
+            color: #999; margin-top: 20px; text-align: center;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="title">FactFlow</div>
+        <div class="subtitle">News in 5W1H Cards</div>
+    </div>
+
+    <div class="story-title" id="storyTitle">Tech Company Announces AI Breakthrough</div>
+    
+    <div class="card" id="card">
+        <div class="card-type" id="cardType">WHAT</div>
+        <div class="card-content" id="cardContent">
+            A major tech company unveiled a new AI system that can process natural language 10x faster than previous models.
+        </div>
+        <div class="indicator" id="indicator">1 / 6</div>
+    </div>
+
+    <div class="navigation">
+        <button class="nav-btn" id="prevBtn" onclick="prevCard()" disabled>← Prev</button>
+        <button class="nav-btn" id="nextBtn" onclick="nextCard()">Next →</button>
+    </div>
+
+    <div class="actions">
+        <button class="action-btn like" onclick="like()">❤️</button>
+        <button class="action-btn bookmark" onclick="bookmark()">🔖</button>
+        <button class="action-btn share" onclick="share()">📤</button>
+    </div>
+
+    <div class="demo-info">Demo Mode - Story 1 of 2</div>
+
+    <script>
+        const stories = [
+            {
+                title: "Tech Company Announces AI Breakthrough",
+                cards: {
+                    what: "A major tech company unveiled a new AI system that can process natural language 10x faster than previous models.",
+                    why: "The breakthrough addresses growing demand for real-time AI applications in customer service and content creation.",
+                    when: "The announcement was made today during the company's annual developer conference.",
+                    where: "The event took place at the company's headquarters in Silicon Valley, California.",
+                    who: "The CEO and lead AI research team presented the findings to over 5,000 developers worldwide.",
+                    how: "The system uses a novel neural architecture that optimizes memory usage and parallel processing capabilities."
+                }
+            },
+            {
+                title: "Climate Summit Reaches Historic Agreement",
+                cards: {
+                    what: "World leaders signed a binding agreement to reduce carbon emissions by 50% within the next decade.",
+                    why: "Rising global temperatures and extreme weather events have created urgent need for coordinated climate action.",
+                    when: "The agreement was finalized after three days of intensive negotiations this week.",
+                    where: "The summit took place in Geneva, Switzerland, with delegates from 195 countries participating.",
+                    who: "UN Secretary-General led negotiations with heads of state from major economies and climate activists.",
+                    how: "Countries will implement carbon pricing, renewable energy targets, and technology sharing programs."
+                }
+            }
+        ];
+
+        const cardTypes = ['what', 'why', 'when', 'where', 'who', 'how'];
+        const colors = ['#FF6B6B', '#4ECDC4', '#45B7D1', '#96CEB4', '#FFEAA7', '#DDA0DD'];
+        
+        let currentStory = 0;
+        let currentCard = 0;
+
+        function updateCard() {
+            const story = stories[currentStory];
+            const cardType = cardTypes[currentCard];
+            
+            document.getElementById('storyTitle').textContent = story.title;
+            document.getElementById('cardType').textContent = cardType.toUpperCase();
+            document.getElementById('cardContent').textContent = story.cards[cardType];
+            document.getElementById('indicator').textContent = `${currentCard + 1} / 6`;
+            document.getElementById('card').style.backgroundColor = colors[currentCard];
+            
+            document.getElementById('prevBtn').disabled = currentCard === 0;
+            document.getElementById('nextBtn').textContent = 
+                currentCard === 5 ? 'Next Story →' : 'Next →';
+        }
+
+        function nextCard() {
+            if (currentCard < 5) {
+                currentCard++;
+                updateCard();
+            } else {
+                currentStory = (currentStory + 1) % stories.length;
+                currentCard = 0;
+                updateCard();
+            }
+        }
+
+        function prevCard() {
+            if (currentCard > 0) {
+                currentCard--;
+                updateCard();
+            }
+        }
+
+        function like() {
+            alert('❤️ Liked!');
+        }
+
+        function bookmark() {
+            alert('🔖 Bookmarked!');
+        }
+
+        function share() {
+            alert('📤 Shared!');
+        }
+
+        // Initialize
+        updateCard();
+    </script>
+</body>
+</html>
